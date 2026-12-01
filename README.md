@@ -56,7 +56,31 @@ Reference kanji crops live in `templates/`. These are small PNG images of the ka
 - `microscope-straight-kanji.png` — microscope capture
 - `IMG_002_kanji_template.png`, `IMG_003_kanji_template.png` — additional references
 
-Add more templates by cropping the kanji from new card photos and dropping them in `templates/`.
+### How to Create a New Template
+
+1. **Take a clear photo** of a card that contains the kanji 郎.
+2. **Crop just the kanji** — select the character with some margin (5-10px around it). Use any image editor (Preview, GIMP, Photoshop) or:
+   ```bash
+   # Using Python/OpenCV to crop:
+   python3 -c "import cv2; img=cv2.imread('photo.jpg'); cv2.imwrite('template.png', img[y1:y2, x1:x2])"
+   ```
+3. **Save as PNG** in `templates/` with any filename. The loader picks up all `.png`/`.jpg`/`.jpeg` files automatically.
+4. **That's it.** The matcher will try every template at every scale and rotation automatically.
+
+### What Makes a Good Template
+
+- **The kanji should be upright** (not rotated in the crop). The matcher handles rotation by rotating the template, so start at 0°.
+- **Tight crop** — just the kanji and a small margin. Don't include surrounding card text or artwork.
+- **Single character** — crop only 郎, not the full text block.
+- **Clear and in-focus**. The matcher normalizes scale, so resolution doesn't matter much, but sharpness does.
+- **Different capture conditions help** — phone vs microscope vs scanned templates give the matcher more flexibility. If all templates look identical, there's no benefit to having multiple.
+- **Grayscale or color both work** — the matcher converts to grayscale internally.
+
+### How Templates Are Used
+
+For each input image, the matcher tries every template at 10 scale factors (0.5×–2.0×) and 21 rotation angles (±20° in 2° steps, then ±2° refinement at 0.5° steps). That's ~210 combinations per template. The match with the highest `TM_CCOEFF_NORMED` score wins.
+
+More templates = more combinations = higher chance of a good match, but slower processing. 3–5 templates covering different capture conditions is a good sweet spot.
 
 ## Output
 

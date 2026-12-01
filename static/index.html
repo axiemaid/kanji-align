@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kanji Align</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,sans-serif;background:#0d1117;color:#c9d1d9;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:40px 20px}
+h1{color:#58a6ff;margin-bottom:8px}
+p{color:#8b949e;margin-bottom:24px}
+.drop{border:2px dashed #30363d;border-radius:12px;width:400px;height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:.2s}
+.drop:hover,.drop.over{border-color:#58a6ff;background:rgba(88,166,255,.05)}
+.drop p{margin:0;color:#8b949e}
+input[type=file]{display:none}
+.status{margin-top:20px;font-family:monospace;font-size:13px;white-space:pre-wrap;max-width:600px;color:#8b949e}
+.result{margin-top:24px;display:none;max-width:600px}
+.result img{width:100%;border-radius:8px;border:1px solid #30363d}
+.result .label{font-size:12px;color:#8b949e;margin-top:8px}
+.spinner{margin-top:20px;display:none}
+.spinner div{width:24px;height:24px;border:3px solid #30363d;border-top-color:#58a6ff;border-radius:50%;animation:spin .8s linear infinite;margin:0 auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head><body>
+<h1>郎 Kanji Align</h1>
+<p>Drop a card photo — find & align the kanji</p>
+<div class="drop" id="drop" onclick="document.getElementById('f').click()">
+  <p>Drop image or click to upload</p>
+</div>
+<input type="file" id="f" accept="image/*">
+<div class="spinner" id="spin"><div></div></div>
+<div class="status" id="status"></div>
+<div class="result" id="result">
+  <img id="img" />
+  <div class="label" id="label"></div>
+</div>
+<script>
+const drop=document.getElementById('drop'),file=document.getElementById('f');
+drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over')});
+drop.addEventListener('dragleave',()=>drop.classList.remove('over'));
+drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');if(e.dataTransfer.files.length)upload(e.dataTransfer.files[0])});
+file.addEventListener('change',e=>{if(e.target.files.length)upload(e.target.files[0])});
+function upload(f){
+  document.getElementById('spin').style.display='block';
+  document.getElementById('status').textContent='';
+  document.getElementById('result').style.display='none';
+  const fd=new FormData();fd.append('image',f);
+  fetch('/api/align',{method:'POST',body:fd}).then(r=>r.json()).then(d=>{
+    document.getElementById('spin').style.display='none';
+    document.getElementById('status').textContent=d.output||d.error;
+    if(d.alignedUrl){document.getElementById('img').src=d.alignedUrl;document.getElementById('label').textContent='Aligned 1200×1200';document.getElementById('result').style.display='block'}
+  }).catch(e=>{document.getElementById('spin').style.display='none';document.getElementById('status').textContent='Error: '+e})
+}
+</script>
+</body></html>
