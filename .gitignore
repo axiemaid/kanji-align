@@ -3,6 +3,7 @@ __pycache__/
 node_modules/
 .DS_Store
 output/
+tmp/
 inbox/*.*
 !inbox/.gitkeep
 examples/*-aligned.png
